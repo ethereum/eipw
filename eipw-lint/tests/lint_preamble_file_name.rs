@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::FileName;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 á1: 1000
 ---
@@ -27,7 +30,7 @@ hello world"#;
         )
         .check_slice(Some("foo.txt"), src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -44,8 +47,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn mismatch() {
+#[test]
+fn mismatch() {
     let src = r#"---
 a1: 7
 ---
@@ -62,7 +65,7 @@ hello world"#;
         )
         .check_slice(Some("foo.txt"), src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -79,8 +82,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn matching() {
+#[test]
+fn matching() {
     let src = r#"---
 a1: value
 ---
@@ -97,15 +100,15 @@ hello world"#;
         )
         .check_slice(Some("hi-value.txt"), src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn missing() {
+#[test]
+fn missing() {
     let src = r#"---
 a1: value
 ---
@@ -122,7 +125,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Trim;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn missing_space_unicode() {
+#[test]
+fn missing_space_unicode() {
     let src = r#"---
 header:évalue0
 header1:évalue0
@@ -22,7 +25,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -40,8 +43,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn missing_space() {
+#[test]
+fn missing_space() {
     let src = r#"---
 header:value0
 header1:value0
@@ -53,7 +56,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -71,8 +74,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn extra_leading_space_unicode() {
+#[test]
+fn extra_leading_space_unicode() {
     let src = r#"---
 header:  valué0
 ---
@@ -83,7 +86,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -98,8 +101,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn extra_leading_space() {
+#[test]
+fn extra_leading_space() {
     let src = r#"---
 header:  value0
 ---
@@ -110,7 +113,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -125,8 +128,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn extra_trailing_space() {
+#[test]
+fn extra_trailing_space() {
     let src = r#"---
 header: value0 
 ---
@@ -137,7 +140,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -152,8 +155,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn extra_trailing_space_unicode() {
+#[test]
+fn extra_trailing_space_unicode() {
     let src = r#"---
 header: valué 
 ---
@@ -164,7 +167,7 @@ hello world"#;
         .deny("preamble-trim", Trim)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

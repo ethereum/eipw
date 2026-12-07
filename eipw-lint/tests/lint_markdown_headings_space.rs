@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::HeadingsSpace;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn normal_headings() {
+#[test]
+fn normal_headings() {
     let src = r#"---
 header: value1
 ---
@@ -24,7 +27,7 @@ header: value1
         .deny("markdown-headings-space", HeadingsSpace {})
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -42,8 +45,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn abnormal_heading() {
+#[test]
+fn abnormal_heading() {
     let src = r#"---
 header: value1
 ---
@@ -56,7 +59,7 @@ header: value1
         .deny("markdown-headings-space", HeadingsSpace {})
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -71,8 +74,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn not_headings() {
+#[test]
+fn not_headings() {
     let src_str = r#"---
 header: value1
 ---
@@ -86,7 +89,7 @@ header: value1
         .deny("markdown-headings-space", HeadingsSpace {})
         .check_slice(None, src_str)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

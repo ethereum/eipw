@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::regex::{Mode, Regex};
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn excludes_autolink_text() {
+#[test]
+fn excludes_autolink_text() {
     let src = r#"---
 header: value1
 ---
@@ -30,15 +33,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn excludes_regular_link_text() {
+#[test]
+fn excludes_regular_link_text() {
     let src = r#"---
 header: value1
 ---
@@ -58,7 +61,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -74,8 +77,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn excludes_bare_autolink_text() {
+#[test]
+fn excludes_bare_autolink_text() {
     let src = r#"---
 header: value1
 ---
@@ -95,15 +98,15 @@ See https://example.com/eip7002 for details.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn excludes_www_autolink_text() {
+#[test]
+fn excludes_www_autolink_text() {
     let src = r#"---
 header: value1
 ---
@@ -123,15 +126,15 @@ See www.example.com/eip7002 for details.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn excludes_email_autolink_text() {
+#[test]
+fn excludes_email_autolink_text() {
     let src = r#"---
 header: value1
 ---
@@ -151,15 +154,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn excludes_url_nested_in_link_text() {
+#[test]
+fn excludes_url_nested_in_link_text() {
     let src = r#"---
 header: value1
 ---
@@ -179,7 +182,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -195,8 +198,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn excludes_url_beside_other_link_text() {
+#[test]
+fn excludes_url_beside_other_link_text() {
     let src = r#"---
 header: value1
 ---
@@ -216,7 +219,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -232,8 +235,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn excludes_link_title() {
+#[test]
+fn excludes_link_title() {
     let src = r#"---
 header: value1
 ---
@@ -253,7 +256,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

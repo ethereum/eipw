@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::Spell;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn correctly_spelled() {
+#[test]
+fn correctly_spelled() {
     let src = r#"---
 header: value1
 ---
@@ -28,15 +31,15 @@ Here is some text.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn incorrectly_spelled() {
+#[test]
+fn incorrectly_spelled() {
     let src = r#"---
 header: value1
 ---
@@ -54,7 +57,7 @@ Here is ssome text.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -69,8 +72,8 @@ Here is ssome text.
     );
 }
 
-#[tokio::test]
-async fn incorrectly_spelled_in_code() {
+#[test]
+fn incorrectly_spelled_in_code() {
     let src = r#"---
 header: value1
 ---
@@ -88,15 +91,15 @@ Here is `ssome` text.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn incorrectly_spelled_in_code_block() {
+#[test]
+fn incorrectly_spelled_in_code_block() {
     let src = r#"---
 header: value1
 ---
@@ -116,15 +119,15 @@ Here is ssome text.
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn correctly_spelled_on_boundary() {
+#[test]
+fn correctly_spelled_on_boundary() {
     let src = r#"---
 header: value1
 ---
@@ -142,15 +145,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn incorrectly_spelled_on_boundary() {
+#[test]
+fn incorrectly_spelled_on_boundary() {
     let src = r#"---
 header: value1
 ---
@@ -168,7 +171,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file. You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::RelativeLinks;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn inline_link_to_consensus_specs() {
+#[test]
+fn inline_link_to_consensus_specs() {
     let src = r#"---
 header: value1
 ---
@@ -30,15 +33,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn inline_link_with_scheme() {
+#[test]
+fn inline_link_with_scheme() {
     let src = r#"---
 header: value1
 ---
@@ -56,7 +59,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -71,8 +74,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_with_scheme_to_eips_ethereum_org() {
+#[test]
+fn inline_link_with_scheme_to_eips_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -90,7 +93,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -106,8 +109,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_with_scheme_to_ercs_ethereum_org() {
+#[test]
+fn inline_link_with_scheme_to_ercs_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -125,7 +128,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -141,8 +144,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_with_scheme_to_creativecommons_copyright() {
+#[test]
+fn inline_link_with_scheme_to_creativecommons_copyright() {
     let src = r#"---
 header: value1
 ---
@@ -160,7 +163,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -176,8 +179,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_with_scheme_and_numbers() {
+#[test]
+fn inline_link_with_scheme_and_numbers() {
     let src = r#"---
 header: value1
 ---
@@ -195,7 +198,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -210,8 +213,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_protocol_relative() {
+#[test]
+fn inline_link_protocol_relative() {
     let src = r#"---
 header: value1
 ---
@@ -229,7 +232,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -244,8 +247,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn inline_link_root_relative() {
+#[test]
+fn inline_link_root_relative() {
     let src = r#"---
 header: value1
 ---
@@ -263,7 +266,7 @@ Hello [hi](/foo)!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -278,8 +281,8 @@ Hello [hi](/foo)!
     );
 }
 
-#[tokio::test]
-async fn inline_link_relative() {
+#[test]
+fn inline_link_relative() {
     let src = r#"---
 header: value1
 ---
@@ -297,15 +300,15 @@ Hello [hi](./foo/bar)!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn reference_link_with_scheme() {
+#[test]
+fn reference_link_with_scheme() {
     let src = r#"---
 header: value1
 ---
@@ -325,7 +328,7 @@ Hello [hi][hello]!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -340,8 +343,8 @@ Hello [hi][hello]!
     );
 }
 
-#[tokio::test]
-async fn reference_link_relative() {
+#[test]
+fn reference_link_relative() {
     let src = r#"---
 header: value1
 ---
@@ -361,15 +364,15 @@ Hello [hi][hello]!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn reference_link_with_scheme_to_eips_ethereum_org() {
+#[test]
+fn reference_link_with_scheme_to_eips_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -389,7 +392,7 @@ Hello [hi][hello]!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -405,8 +408,8 @@ Hello [hi][hello]!
     );
 }
 
-#[tokio::test]
-async fn reference_link_with_scheme_to_ercs_ethereum_org() {
+#[test]
+fn reference_link_with_scheme_to_ercs_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -426,7 +429,7 @@ Hello [hi][hello]!
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -442,8 +445,8 @@ Hello [hi][hello]!
     );
 }
 
-#[tokio::test]
-async fn inline_autolink() {
+#[test]
+fn inline_autolink() {
     let src = r#"---
 header: value1
 ---
@@ -463,7 +466,7 @@ hello world
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -478,8 +481,8 @@ hello world
     );
 }
 
-#[tokio::test]
-async fn anchor_link() {
+#[test]
+fn anchor_link() {
     let src = r#"---
 header: value1
 ---
@@ -497,7 +500,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -512,8 +515,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn anchor_link_protocol_relative() {
+#[test]
+fn anchor_link_protocol_relative() {
     let src = r#"---
 header: value1
 ---
@@ -531,7 +534,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -546,8 +549,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn anchor_link_protocol_relative_to_eips_ethereum_org() {
+#[test]
+fn anchor_link_protocol_relative_to_eips_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -565,7 +568,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -581,8 +584,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn anchor_link_protocol_relative_to_ercs_ethereum_org() {
+#[test]
+fn anchor_link_protocol_relative_to_ercs_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -600,7 +603,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -616,8 +619,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn anchor_link_relative_double_slash() {
+#[test]
+fn anchor_link_relative_double_slash() {
     let src = r#"---
 header: value1
 ---
@@ -635,15 +638,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn anchor_link_protocol_relative_to_creativecommons_copyright() {
+#[test]
+fn anchor_link_protocol_relative_to_creativecommons_copyright() {
     let src = r#"---
 header: value1
 ---
@@ -661,7 +664,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -677,8 +680,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn img_relative_double_slash() {
+#[test]
+fn img_relative_double_slash() {
     let src = r#"---
 header: value1
 ---
@@ -696,15 +699,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn img_protocol_relative() {
+#[test]
+fn img_protocol_relative() {
     let src = r#"---
 header: value1
 ---
@@ -722,7 +725,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -737,8 +740,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn img_protocol_relative_to_eips_ethereum_org() {
+#[test]
+fn img_protocol_relative_to_eips_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -756,7 +759,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -772,8 +775,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn img_protocol_relative_to_ercs_ethereum_org() {
+#[test]
+fn img_protocol_relative_to_ercs_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -791,7 +794,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -807,8 +810,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn img_with_scheme_to_eips_ethereum_org() {
+#[test]
+fn img_with_scheme_to_eips_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -826,7 +829,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -842,8 +845,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn img_with_scheme_to_ercs_ethereum_org() {
+#[test]
+fn img_with_scheme_to_ercs_ethereum_org() {
     let src = r#"---
 header: value1
 ---
@@ -861,7 +864,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

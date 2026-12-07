@@ -4,6 +4,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::SectionText;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
@@ -17,8 +20,8 @@ fn copyright_lint() -> SectionText<&'static str> {
     }
 }
 
-#[tokio::test]
-async fn valid_at_end() {
+#[test]
+fn valid_at_end() {
     let src = r#"---
 header: value1
 ---
@@ -35,15 +38,15 @@ Copyright and related rights waived via [CC0](../LICENSE.md).
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn invalid_with_bold_heading() {
+#[test]
+fn invalid_with_bold_heading() {
     let src = r#"---
 header: value1
 ---
@@ -57,7 +60,7 @@ Copyright and related rights waived via [CC0](../LICENSE.md).
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -73,8 +76,8 @@ Copyright and related rights waived via [CC0](../LICENSE.md).
     );
 }
 
-#[tokio::test]
-async fn allows_trailing_blank_lines() {
+#[test]
+fn allows_trailing_blank_lines() {
     let src = r#"---
 header: value1
 ---
@@ -93,15 +96,15 @@ Copyright and related rights waived via [CC0](../LICENSE.md).
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn invalid_extra_text_after_waiver() {
+#[test]
+fn invalid_extra_text_after_waiver() {
     let src = r#"---
 header: value1
 ---
@@ -120,7 +123,7 @@ Extra text.
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -136,8 +139,8 @@ Extra text.
     );
 }
 
-#[tokio::test]
-async fn invalid_section_after_waiver() {
+#[test]
+fn invalid_section_after_waiver() {
     let src = r#"---
 header: value1
 ---
@@ -157,7 +160,7 @@ Extra text.
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -173,8 +176,8 @@ Extra text.
     );
 }
 
-#[tokio::test]
-async fn invalid_wrong_waiver_text() {
+#[test]
+fn invalid_wrong_waiver_text() {
     let src = r#"---
 header: value1
 ---
@@ -191,7 +194,7 @@ All rights reserved.
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -207,8 +210,8 @@ All rights reserved.
     );
 }
 
-#[tokio::test]
-async fn missing_copyright_section_is_ignored() {
+#[test]
+fn missing_copyright_section_is_ignored() {
     let src = r#"---
 header: value1
 ---
@@ -222,7 +225,7 @@ This is the abstract.
         .deny("markdown-copyright", copyright_lint())
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

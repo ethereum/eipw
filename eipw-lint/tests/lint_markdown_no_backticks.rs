@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::NoBackticks;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn eip_in_backticks() {
+#[test]
+fn eip_in_backticks() {
     let src = r#"---
 header: value1
 ---
@@ -27,7 +30,7 @@ hello
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -43,8 +46,8 @@ hello
     );
 }
 
-#[tokio::test]
-async fn valid_code_in_backticks() {
+#[test]
+fn valid_code_in_backticks() {
     let src = r#"---
 header: value1
 ---
@@ -59,15 +62,15 @@ hello
         .deny("markdown-no-backticks", NoBackticks(r"EIP-[0-9]+"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn multiple_eip_references() {
+#[test]
+fn multiple_eip_references() {
     let src = r#"---
 header: value1
 ---
@@ -82,7 +85,7 @@ This document references `EIP-1234` and `EIP-5678` which should both be flagged.
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -90,8 +93,8 @@ This document references `EIP-1234` and `EIP-5678` which should both be flagged.
     assert!(reports.contains("EIP-5678"));
 }
 
-#[tokio::test]
-async fn eip_in_code_block() {
+#[test]
+fn eip_in_code_block() {
     let src = r#"---
 header: value1
 ---
@@ -115,7 +118,7 @@ But this `EIP-1234` should be flagged.
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -123,8 +126,8 @@ But this `EIP-1234` should be flagged.
     assert_eq!(reports.matches("EIP-1234").count(), 1); // Only one instance should be flagged
 }
 
-#[tokio::test]
-async fn eip_in_mixed_context() {
+#[test]
+fn eip_in_mixed_context() {
     let src = r#"---
 header: value1
 ---
@@ -146,7 +149,7 @@ The function `doSomething()` implements `EIP-3456`.
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -156,8 +159,8 @@ The function `doSomething()` implements `EIP-3456`.
     assert!(reports.contains("EIP-3456"));
 }
 
-#[tokio::test]
-async fn mixed_code_and_eip_references() {
+#[test]
+fn mixed_code_and_eip_references() {
     let src = r#"---
 header: value1
 ---
@@ -173,7 +176,7 @@ The class `MyToken` implements `EIP-721` for NFTs.
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -185,8 +188,8 @@ The class `MyToken` implements `EIP-721` for NFTs.
     assert!(reports.contains("proposal references should not be in backticks"));
 }
 
-#[tokio::test]
-async fn eip_in_image_alt_text() {
+#[test]
+fn eip_in_image_alt_text() {
     let src = r#"---
 header: value1
 ---
@@ -201,7 +204,7 @@ header: value1
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -209,8 +212,8 @@ header: value1
     assert!(reports.contains("EIP-1234"));
 }
 
-#[tokio::test]
-async fn self_reference_eip() {
+#[test]
+fn self_reference_eip() {
     let src = r#"---
 eip: 1234
 title: Test EIP
@@ -226,7 +229,7 @@ This is `EIP-1234` which is the current EIP.
     let reports = linter
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

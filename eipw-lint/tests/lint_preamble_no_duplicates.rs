@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::no_duplicates::NoDuplicates;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 header: válué0
 other-header: value
@@ -24,7 +27,7 @@ hello world"#;
         .deny("preamble-no-dup", NoDuplicates)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -42,8 +45,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn one_duplicate() {
+#[test]
+fn one_duplicate() {
     let src = r#"---
 header: value0
 other-header: value
@@ -57,7 +60,7 @@ hello world"#;
         .deny("preamble-no-dup", NoDuplicates)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -75,8 +78,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn two_duplicates() {
+#[test]
+fn two_duplicates() {
     let src = r#"---
 header: value0
 other-header: value
@@ -90,7 +93,7 @@ hello world"#;
         .deny("preamble-no-dup", NoDuplicates)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -116,8 +119,8 @@ error[preamble-no-dup]: preamble header `other-header` defined multiple times
     );
 }
 
-#[tokio::test]
-async fn no_duplicates() {
+#[test]
+fn no_duplicates() {
     let src = r#"---
 header: value0
 other-header: value
@@ -129,7 +132,7 @@ hello world"#;
         .deny("preamble-no-dup", NoDuplicates)
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

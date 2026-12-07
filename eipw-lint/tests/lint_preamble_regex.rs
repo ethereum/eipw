@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::regex::{Mode, Regex};
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 header: áa
 ---
@@ -29,7 +32,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -45,8 +48,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn exclude_present() {
+#[test]
+fn exclude_present() {
     let src = r#"---
 header: aa
 ---
@@ -65,7 +68,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -81,8 +84,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn exclude_absent() {
+#[test]
+fn exclude_absent() {
     let src = r#"---
 header: bb
 ---
@@ -101,15 +104,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn include_missing() {
+#[test]
+fn include_missing() {
     let src = r#"---
 header: bb
 ---
@@ -128,7 +131,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -144,8 +147,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn include_present() {
+#[test]
+fn include_present() {
     let src = r#"---
 header: bb
 ---
@@ -164,7 +167,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

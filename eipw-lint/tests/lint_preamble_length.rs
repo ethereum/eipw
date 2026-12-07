@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Length;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 title: valué0
 ---
@@ -28,7 +31,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -43,8 +46,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn too_short() {
+#[test]
+fn too_short() {
     let src = r#"---
 title: value0
 ---
@@ -62,7 +65,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -77,8 +80,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn too_long() {
+#[test]
+fn too_long() {
     let src = r#"---
 title: value0
 ---
@@ -96,7 +99,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -111,8 +114,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn one() {
+#[test]
+fn one() {
     let src = r#"---
 title:v
 ---
@@ -130,7 +133,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

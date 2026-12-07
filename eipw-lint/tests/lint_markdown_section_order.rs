@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::SectionOrder;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn one_extra() {
+#[test]
+fn one_extra() {
     let src = r#"---
 header: value1
 ---
@@ -23,7 +26,7 @@ header: value1
         .deny("markdown-section-order", SectionOrder(Vec::<&str>::new()))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -38,8 +41,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn two_extra() {
+#[test]
+fn two_extra() {
     let src = r#"---
 header: value1
 ---
@@ -56,7 +59,7 @@ header: value1
         .deny("markdown-section-order", SectionOrder(vec!["Banana"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -74,8 +77,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn out_of_order() {
+#[test]
+fn out_of_order() {
     let src = r#"---
 header: value1
 ---
@@ -95,7 +98,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -111,8 +114,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn out_of_order_with_optional() {
+#[test]
+fn out_of_order_with_optional() {
     let src = r#"---
 header: value1
 ---
@@ -132,7 +135,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -148,8 +151,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: value1
 ---
@@ -169,7 +172,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Author;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode_invalid() {
+#[test]
+fn unicode_invalid() {
     let src = r#"---
 header: Bánana (
 ---
@@ -21,7 +24,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -44,8 +47,8 @@ error[preamble-author]: preamble header `header` must contain at least one GitHu
     );
 }
 
-#[tokio::test]
-async fn one_invalid() {
+#[test]
+fn one_invalid() {
     let src = r#"---
 header: Foo (
 ---
@@ -56,7 +59,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -79,8 +82,8 @@ error[preamble-author]: preamble header `header` must contain at least one GitHu
     );
 }
 
-#[tokio::test]
-async fn invalid_last() {
+#[test]
+fn invalid_last() {
     let src = r#"---
 header: User (@user), Foo (
 ---
@@ -91,7 +94,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -110,8 +113,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn invalid_first() {
+#[test]
+fn invalid_first() {
     let src = r#"---
 header: Foo (, User (@user)
 ---
@@ -122,7 +125,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -141,8 +144,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn only_email() {
+#[test]
+fn only_email() {
     let src = r#"---
 header: Foo <test@example.com>
 ---
@@ -153,7 +156,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -167,8 +170,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: Foo <test@example.com>, Bar (@bar), Random J. User
 ---
@@ -179,15 +182,15 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn valid_dual() {
+#[test]
+fn valid_dual() {
     let src = r#"---
 header: Foo (@Foo) <test@example.com>, Bar (@bar), Random J. User
 ---
@@ -198,7 +201,7 @@ hello world"#;
         .deny("preamble-author", Author("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

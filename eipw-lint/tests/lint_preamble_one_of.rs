@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::OneOf;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 a1: válué
 header: value1
@@ -29,7 +32,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -44,8 +47,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn unrecognized_value() {
+#[test]
+fn unrecognized_value() {
     let src = r#"---
 a1: value
 header: value1
@@ -64,7 +67,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -79,8 +82,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn different_unrecognized_value() {
+#[test]
+fn different_unrecognized_value() {
     let src = r#"---
 a1:valuesaonehuntsoaehustnaoehu
 header: value1
@@ -99,7 +102,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -114,8 +117,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn recognized_value() {
+#[test]
+fn recognized_value() {
     let src = r#"---
 header: value1
 a1: v2
@@ -134,15 +137,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn no_header() {
+#[test]
+fn no_header() {
     let src = r#"---
 header: value1
 foo: bar
@@ -160,7 +163,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::regex::{Mode, Regex};
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn excludes_link_match_in_text() {
+#[test]
+fn excludes_link_match_in_text() {
     let src = r#"---
 header: value1
 ---
@@ -30,7 +33,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -46,8 +49,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn excludes_link_match_in_url() {
+#[test]
+fn excludes_link_match_in_url() {
     let src = r#"---
 header: value1
 ---
@@ -67,15 +70,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn excludes_text() {
+#[test]
+fn excludes_text() {
     let src = r#"---
 header: value1
 ---
@@ -96,7 +99,7 @@ hello
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

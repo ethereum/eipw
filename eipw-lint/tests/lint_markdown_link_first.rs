@@ -4,6 +4,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::LinkFirst;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
@@ -11,8 +14,8 @@ use pretty_assertions::assert_eq;
 
 const RFC_PATTERN: &str = r"(?i)(rfc)\s+[0-9]+";
 
-#[tokio::test]
-async fn unlinked_then_linked_with_header() {
+#[test]
+fn unlinked_then_linked_with_header() {
     let src = r#"---
 eip: 4444
 ---
@@ -29,7 +32,7 @@ eip-1234
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -45,8 +48,8 @@ eip-1234
     );
 }
 
-#[tokio::test]
-async fn unlinked_then_linked() {
+#[test]
+fn unlinked_then_linked() {
     let src = r#"---
 header: value1
 ---
@@ -60,7 +63,7 @@ hello
         .deny("markdown-link-first", LinkFirst("ello"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -76,8 +79,8 @@ hello
     );
 }
 
-#[tokio::test]
-async fn linked_then_unlinked() {
+#[test]
+fn linked_then_unlinked() {
     let src = r#"---
 header: value1
 ---
@@ -91,15 +94,15 @@ hello
         .deny("markdown-link-first", LinkFirst("ello"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn img_then_linked() {
+#[test]
+fn img_then_linked() {
     let src = r#"---
 header: value1
 ---
@@ -113,15 +116,15 @@ header: value1
         .deny("markdown-link-first", LinkFirst("ello"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn self_reference_unlinked() {
+#[test]
+fn self_reference_unlinked() {
     let src = r#"---
 eip: 1234
 ---
@@ -136,15 +139,15 @@ EIP-1234
         .deny("markdown-link-first", LinkFirst("EIP-(1234)"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn rfc_unlinked_then_linked() {
+#[test]
+fn rfc_unlinked_then_linked() {
     let src = r#"---
 eip: 4444
 ---
@@ -158,7 +161,7 @@ RFC 2119
         .deny("markdown-link-first-rfc", LinkFirst(RFC_PATTERN))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -174,8 +177,8 @@ RFC 2119
     );
 }
 
-#[tokio::test]
-async fn rfc_linked_then_unlinked() {
+#[test]
+fn rfc_linked_then_unlinked() {
     let src = r#"---
 eip: 4444
 ---
@@ -189,15 +192,15 @@ RFC 2119
         .deny("markdown-link-first-rfc", LinkFirst(RFC_PATTERN))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn rfc_each_number_requires_its_own_link() {
+#[test]
+fn rfc_each_number_requires_its_own_link() {
     let src = r#"---
 eip: 4444
 ---
@@ -211,7 +214,7 @@ RFC 8174
         .deny("markdown-link-first-rfc", LinkFirst(RFC_PATTERN))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::RequiredIfEq;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn without_when_or_then() {
+#[test]
+fn without_when_or_then() {
     let src = r#"---
 header: value1
 ---
@@ -28,15 +31,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn without_when_with_then_unicode() {
+#[test]
+fn without_when_with_then_unicode() {
     let src = r#"---
 header: válue1
 then: féé
@@ -55,7 +58,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -70,8 +73,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn without_when_with_then() {
+#[test]
+fn without_when_with_then() {
     let src = r#"---
 header: value1
 then: foo
@@ -90,7 +93,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -105,8 +108,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn when_not_equal_with_then_unicode() {
+#[test]
+fn when_not_equal_with_then_unicode() {
     let src = r#"---
 when: bár
 header: valué1
@@ -126,7 +129,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -144,8 +147,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn when_not_equal_with_then() {
+#[test]
+fn when_not_equal_with_then() {
     let src = r#"---
 when: bar
 header: value1
@@ -165,7 +168,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -183,8 +186,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn when_equal_with_then() {
+#[test]
+fn when_equal_with_then() {
     let src = r#"---
 when: equals
 header: value1
@@ -204,15 +207,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn when_equal_without_then() {
+#[test]
+fn when_equal_without_then() {
     let src = r#"---
 when: equals
 header: value1
@@ -231,7 +234,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

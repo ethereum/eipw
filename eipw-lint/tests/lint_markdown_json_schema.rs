@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::JsonSchema;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn invalid_json() {
+#[test]
+fn invalid_json() {
     let src = r#"---
 header: value1
 ---
@@ -33,7 +36,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -50,8 +53,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn empty_schema() {
+#[test]
+fn empty_schema() {
     let src = r#"---
 header: value1
 ---
@@ -74,15 +77,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn single_schema_valid() {
+#[test]
+fn single_schema_valid() {
     let src = r#"---
 header: value1
 ---
@@ -113,15 +116,15 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn single_schema_invalid() {
+#[test]
+fn single_schema_invalid() {
     let src = r#"---
 header: value1
 ---
@@ -152,7 +155,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -170,8 +173,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn additional_schema_invalid() {
+#[test]
+fn additional_schema_invalid() {
     let src = r#"---
 header: value1
 ---
@@ -205,7 +208,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -223,8 +226,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn additional_schema_valid() {
+#[test]
+fn additional_schema_valid() {
     let src = r#"---
 header: value1
 ---
@@ -258,7 +261,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -268,8 +271,8 @@ header: value1
 // Regression test for https://github.com/ethereum/eipw/issues/100, where a
 // panic would occur reporting a schema violation on a code block containing
 // multi-byte UTF-8 characters.
-#[tokio::test]
-async fn non_ascii_code_block_does_not_panic() {
+#[test]
+fn non_ascii_code_block_does_not_panic() {
     let src = r#"---
 header: value1
 ---
@@ -300,7 +303,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

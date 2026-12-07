@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Order;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn one_extra_unicode() {
+#[test]
+fn one_extra_unicode() {
     let src = r#"---
 heáder: value1
 ---
@@ -21,7 +24,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["a1", "b2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -36,8 +39,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn one_extra() {
+#[test]
+fn one_extra() {
     let src = r#"---
 header: value1
 ---
@@ -48,7 +51,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["a1", "b2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -63,8 +66,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn two_extra() {
+#[test]
+fn two_extra() {
     let src = r#"---
 header: value1
 b2: hiya
@@ -77,7 +80,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["a1", "b2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -95,8 +98,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn out_of_order_unicode() {
+#[test]
+fn out_of_order_unicode() {
     let src = r#"---
 á2: hiya
 é1: foo
@@ -108,7 +111,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["é1", "á2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -123,8 +126,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn out_of_order() {
+#[test]
+fn out_of_order() {
     let src = r#"---
 b2: hiya
 a1: foo
@@ -136,7 +139,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["a1", "b2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -151,8 +154,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn out_of_order_with_optional() {
+#[test]
+fn out_of_order_with_optional() {
     let src = r#"---
 b2: hiya
 a1: foo
@@ -164,7 +167,7 @@ hello world"#;
         .deny("preamble-order", Order(vec!["a1", "a2", "b2"]))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

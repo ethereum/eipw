@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::SectionRequired;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn one_missing() {
+#[test]
+fn one_missing() {
     let src = r#"---
 header: value1
 ---
@@ -26,7 +29,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -40,8 +43,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn two_missing() {
+#[test]
+fn two_missing() {
     let src = r#"---
 header: value1
 ---
@@ -55,7 +58,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -69,8 +72,8 @@ header: value1
     );
 }
 
-#[tokio::test]
-async fn none_missing() {
+#[test]
+fn none_missing() {
     let src = r#"---
 header: value1
 ---
@@ -88,7 +91,7 @@ header: value1
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::markdown::HtmlComments;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn warn() {
+#[test]
+fn warn() {
     let src = r#"---
 header: value1
 ---
@@ -33,7 +36,7 @@ text after
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -48,8 +51,8 @@ text after
     );
 }
 
-#[tokio::test]
-async fn error() {
+#[test]
+fn error() {
     let src = r#"---
 header: value2
 ---
@@ -72,7 +75,7 @@ text after
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -87,8 +90,8 @@ text after
     );
 }
 
-#[tokio::test]
-async fn inline_error() {
+#[test]
+fn inline_error() {
     let src = r#"---
 header: value2
 ---
@@ -106,7 +109,7 @@ hello <!-- inline --> text
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

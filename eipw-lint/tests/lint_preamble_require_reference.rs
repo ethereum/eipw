@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::RequireReferenced;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: Extension of EIP-44
 other: 1234, 44, 55
@@ -28,15 +31,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn valid_erc() {
+#[test]
+fn valid_erc() {
     let src = r#"---
 header: Extension of ERC-44
 other: 1234, 44, 55
@@ -54,15 +57,15 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 header: Exténsion of EIP-9999 ánd EIP-44
 other: 1234, 55
@@ -80,7 +83,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -97,8 +100,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn one_missing() {
+#[test]
+fn one_missing() {
     let src = r#"---
 header: Extension of EIP-9999 and EIP-44
 other: 1234, 44, 55
@@ -116,7 +119,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -131,8 +134,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn two_missing() {
+#[test]
+fn two_missing() {
     let src = r#"---
 header: Extension of EIP-9999 and EIP-45
 other: 1234, 44, 55
@@ -150,7 +153,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -167,8 +170,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn missing_eip_erc() {
+#[test]
+fn missing_eip_erc() {
     let src = r#"---
 header: Extension of EIP-9999 and ERC-45
 other: 1234, 44, 55
@@ -186,7 +189,7 @@ hello world"#;
         )
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

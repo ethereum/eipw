@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Date;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn single_digit_month() {
+#[test]
+fn single_digit_month() {
     let src = r#"---
 header: 2022-1-01
 ---
@@ -21,7 +24,7 @@ hello world"#;
         .deny("preamble-date", Date("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -36,8 +39,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn single_digit_day() {
+#[test]
+fn single_digit_day() {
     let src = r#"---
 header: 2022-01-1
 ---
@@ -48,7 +51,7 @@ hello world"#;
         .deny("preamble-date", Date("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -63,8 +66,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn invalid() {
+#[test]
+fn invalid() {
     let src = r#"---
 header: 12-13-2022
 ---
@@ -75,7 +78,7 @@ hello world"#;
         .deny("preamble-date", Date("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -90,8 +93,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn invalid_unicode() {
+#[test]
+fn invalid_unicode() {
     let src = r#"---
 heáder: 12-13-2022
 ---
@@ -102,7 +105,7 @@ hello world"#;
         .deny("preamble-date", Date("heáder"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -117,8 +120,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: 2022-01-02
 ---
@@ -129,7 +132,7 @@ hello world"#;
         .deny("preamble-date", Date("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

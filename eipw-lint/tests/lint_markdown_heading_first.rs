@@ -4,11 +4,14 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::{lints::markdown::HeadingFirst, reporters::Text, Linter};
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn invalid_eip() {
+#[test]
+fn invalid_eip() {
     let src = r#"---
 eip: 1234
 ---
@@ -26,7 +29,7 @@ After the "Abstract" heading is the first place we want to allow text."#;
         .deny("markdown-heading-first", HeadingFirst {})
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -43,8 +46,8 @@ After the "Abstract" heading is the first place we want to allow text."#;
     );
 }
 
-#[tokio::test]
-async fn valid_eip() {
+#[test]
+fn valid_eip() {
     let src = r#"---
 eip: 100
 title: Change difficulty adjustment to target mean block time including uncles
@@ -65,7 +68,7 @@ Currently, the formula to compute the difficulty of a block includes the followi
         .deny("markdown-heading-first", HeadingFirst {})
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

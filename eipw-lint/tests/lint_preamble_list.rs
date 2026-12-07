@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::List;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn comma_first() {
+#[test]
+fn comma_first() {
     let src = r#"---
 header: , example.com/foo?bar
 ---
@@ -21,7 +24,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -36,8 +39,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn comma_last() {
+#[test]
+fn comma_last() {
     let src = r#"---
 header: example.com/foo?bar,
 ---
@@ -48,7 +51,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -63,8 +66,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn empty_middle() {
+#[test]
+fn empty_middle() {
     let src = r#"---
 header: foo,, example.com/foo?bar
 ---
@@ -75,7 +78,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -90,8 +93,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn missing_spaces() {
+#[test]
+fn missing_spaces() {
     let src = r#"---
 header: foo,bar,example.com/foo?bar
 ---
@@ -102,7 +105,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -119,8 +122,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn extra_spaces() {
+#[test]
+fn extra_spaces() {
     let src = r#"---
 header: foo ,  bar,   bizz  , example.com/foo?bar
 ---
@@ -131,7 +134,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -149,8 +152,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn empty() {
+#[test]
+fn empty() {
     let src = r#"---
 header:
 ---
@@ -161,15 +164,15 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 author: Bánana Banana (@banana),  banana (@banana),  Orangé Banana (@banana)
 ---
@@ -180,7 +183,7 @@ hello world"#;
         .deny("preamble-list", List("author"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -197,8 +200,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: foo, bar, example.com/foo?bar
 ---
@@ -209,7 +212,7 @@ hello world"#;
         .deny("preamble-list", List("header"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -4,13 +4,16 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+mod common;
+
+use common::ExpectReady;
 use eipw_lint::lints::preamble::Uint;
 use eipw_lint::reporters::Text;
 use eipw_lint::Linter;
 use pretty_assertions::assert_eq;
 
-#[tokio::test]
-async fn valid() {
+#[test]
+fn valid() {
     let src = r#"---
 header: value0
 other-header: value
@@ -25,15 +28,15 @@ hello world"#;
         .deny("preamble-eip", Uint("eip"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
     assert_eq!(reports, "");
 }
 
-#[tokio::test]
-async fn invalid() {
+#[test]
+fn invalid() {
     let src = r#"---
 header: value0
 other-header: value
@@ -48,7 +51,7 @@ hello world"#;
         .deny("preamble-eip", Uint("eip"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 
@@ -63,8 +66,8 @@ hello world"#;
     );
 }
 
-#[tokio::test]
-async fn unicode() {
+#[test]
+fn unicode() {
     let src = r#"---
 header: value0
 other-header: value
@@ -79,7 +82,7 @@ hello world"#;
         .deny("preamble-eip", Uint("eip"))
         .check_slice(None, src)
         .run()
-        .await
+        .expect_ready()
         .unwrap()
         .into_inner();
 

@@ -33,7 +33,8 @@ use eipw_preamble::{Preamble, SplitError};
 use snafu::{ensure, ResultExt, Snafu};
 
 use std::cell::RefCell;
-use std::collections::hash_map::{self, HashMap};
+use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 
 #[derive(Snafu, Debug)]
@@ -342,34 +343,68 @@ where
                     Some(_) | None => source_dir.to_path_buf(),
                 };
 
-                for proposal in fetch_proposals.into_iter() {
-                    let entry = match fetched_eips.entry(proposal) {
-                        hash_map::Entry::Occupied(_) => continue,
-                        hash_map::Entry::Vacant(v) => v,
+                let mut queue: VecDeque<u32> = fetch_proposals.into_iter().collect();
+                let mut queued = HashSet::new();
+
+                while let Some(proposal) = queue.pop_front() {
+                    if !queued.insert(proposal) {
+                        continue;
+                    }
+
+                    if let Entry::Vacant(entry) = fetched_eips.entry(proposal) {
+                        let basename =
+                            formatx!(&self.proposal_format, proposal).expect("bad proposal format");
+
+                        let mut plain_path = root.join(&basename);
+                        plain_path.set_extension("md");
+                        let plain = Source::File(&plain_path).fetch(&*self.fetch).await;
+
+                        let mut index_path = root.join(&basename);
+                        index_path.push("index.md");
+                        let index = Source::File(&index_path).fetch(&*self.fetch).await;
+
+                        let content = match (plain, index) {
+                            (Ok(_), Ok(_)) => panic!(
+                                "ambiguous proposal between `{}` and `{}`",
+                                plain_path.to_string_lossy(),
+                                index_path.to_string_lossy()
+                            ),
+                            (Ok(c), Err(_)) => Ok(c),
+                            (Err(_), Ok(c)) => Ok(c),
+                            (Err(e), Err(_)) => Err(e),
+                        };
+
+                        entry.insert(content);
+                    }
+
+                    if !lint.1.find_resources_transitively() {
+                        continue;
+                    }
+
+                    let content = match fetched_eips.get(&proposal) {
+                        Some(Ok(content)) => content,
+                        _ => continue,
                     };
-                    let basename =
-                        formatx!(&self.proposal_format, proposal).expect("bad proposal format");
 
-                    let mut plain_path = root.join(&basename);
-                    plain_path.set_extension("md");
-                    let plain = Source::File(&plain_path).fetch(&*self.fetch).await;
-
-                    let mut index_path = root.join(&basename);
-                    index_path.push("index.md");
-                    let index = Source::File(&index_path).fetch(&*self.fetch).await;
-
-                    let content = match (plain, index) {
-                        (Ok(_), Ok(_)) => panic!(
-                            "ambiguous proposal between `{}` and `{}`",
-                            plain_path.to_string_lossy(),
-                            index_path.to_string_lossy()
-                        ),
-                        (Ok(c), Err(_)) => Ok(c),
-                        (Err(_), Ok(c)) => Ok(c),
-                        (Err(e), Err(_)) => Err(e),
+                    let arena = Arena::new();
+                    let inner = match process(&reporters::Null, &arena, None, content)? {
+                        Some(inner) => inner,
+                        None => continue,
                     };
 
-                    entry.insert(content);
+                    let context = FetchContext {
+                        body: inner.body,
+                        preamble: &inner.preamble,
+                        fetch_proposals: Default::default(),
+                    };
+
+                    lint.1
+                        .find_resources(&context)
+                        .with_context(|_| LintSnafu {
+                            origin: source_origin.clone(),
+                        })?;
+
+                    queue.extend(context.fetch_proposals.into_inner());
                 }
             }
         }

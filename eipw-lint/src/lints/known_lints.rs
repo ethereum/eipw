@@ -40,6 +40,7 @@ pub enum DefaultLint<S> {
         names: preamble::Required<S>,
     },
     PreambleRequiredIfEq(preamble::RequiredIfEq<S>),
+    PreambleRequiresCycle(preamble::RequiresCycle<S>),
     PreambleRequiresStatus(preamble::RequiresStatus<S>),
     PreambleTrim(preamble::Trim),
     PreambleUint {
@@ -95,6 +96,7 @@ where
             Self::PreambleRequireReferenced(l) => l,
             Self::PreambleRequired { names } => names,
             Self::PreambleRequiredIfEq(l) => l,
+            Self::PreambleRequiresCycle(l) => l,
             Self::PreambleRequiresStatus(l) => l,
             Self::PreambleTrim(l) => l,
             Self::PreambleUint { name } => name,
@@ -178,6 +180,11 @@ where
                     equals: l.equals.as_ref(),
                     then: l.then.as_ref(),
                     when: l.when.as_ref(),
+                })
+            }
+            Self::PreambleRequiresCycle(l) => {
+                DefaultLint::PreambleRequiresCycle(preamble::RequiresCycle {
+                    requires: l.requires.as_ref(),
                 })
             }
             Self::PreambleRequiresStatus(l) => {
@@ -275,6 +282,11 @@ where
         lint.as_inner().find_resources(ctx)
     }
 
+    fn find_resources_transitively(&self) -> bool {
+        let lint = self.map_to_str();
+        lint.as_inner().find_resources_transitively()
+    }
+
     fn lint<'a>(&self, slug: &'a str, ctx: &Context<'a, '_>) -> Result<(), super::Error> {
         let lint = self.map_to_str();
         lint.as_inner().lint(slug, ctx)
@@ -337,6 +349,11 @@ impl From<DefaultLint<&str>> for DefaultLint<String> {
                     equals: l.equals.to_string(),
                     then: l.then.to_string(),
                     when: l.when.to_string(),
+                })
+            }
+            DefaultLint::PreambleRequiresCycle(l) => {
+                DefaultLint::PreambleRequiresCycle(preamble::RequiresCycle {
+                    requires: l.requires.to_string(),
                 })
             }
             DefaultLint::PreambleRequiresStatus(l) => {

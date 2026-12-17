@@ -1,0 +1,7 @@
+error[preamble-requires-cycle]: preamble header `requires` has a circular dependency
+  --> input.md:11:10
+   |
+11 | requires: 20
+   |          ^^^ leads back to this proposal
+   |
+   = help: circular dependency: 1 -> 20 -> 1

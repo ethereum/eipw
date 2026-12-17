@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<title>preamble-requires-cycle</title>
+		<link rel="stylesheet" href="../main.css">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+	</head>
+	<body>
+		<article>
+			<h1><code>preamble-requires-cycle</code></h1>
+			<p>
+				Proposals listed in <code>requires</code> must not depend
+				(on this proposal) through their own <code>requires</code>
+				header.
+			</p>
+
+			<section>
+				<h2>Examples</h2>
+
+				<pre>error[preamble-requires-cycle]: preamble header `requires` has a circular dependency
+  --&gt; eip-1.md:11:10
+   |
+11 | requires: 20
+   |          ^^^ leads back to this proposal
+   |
+   = help: circular dependency: 1 -&gt; 20 -&gt; 1</pre>
+
+			</section>
+			<section>
+				<h2>Explanation</h2>
+
+				<p>
+					<code>preamble-requires-cycle</code> checks the front
+					matter (or preamble) field <code>requires</code> for
+					circular dependencies: this proposal requires another
+					proposal, which requires this proposal again, either
+					directly or through a chain of other proposals.
+				</p>
+
+				<p>
+					Circular requirements make the dependency graph
+					impossible to resolve. A proposal cannot be understood
+					without reading the proposal it requires, and vice
+					versa, so none of the proposals in the cycle can be
+					read or standardized on their own.
+				</p>
+
+				<p>
+					To fix the error, remove one of the requirements that
+					closes the cycle, or move the shared content into a
+					separate proposal that each of the others requires.
+				</p>
+			</section>
+		</article>
+	</body>
+</html>

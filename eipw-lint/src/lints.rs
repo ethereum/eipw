@@ -240,6 +240,12 @@ pub trait Lint: Debug {
         Ok(())
     }
 
+    /// Whether this lint needs `find_resources` to run again on every proposal
+    /// it fetches, not just on the document being checked.
+    fn find_resources_transitively(&self) -> bool {
+        false
+    }
+
     fn lint<'a>(&self, slug: &'a str, ctx: &Context<'a, '_>) -> Result<(), Error>;
 }
 
@@ -247,6 +253,11 @@ impl Lint for Box<dyn Lint> {
     fn find_resources(&self, ctx: &FetchContext<'_>) -> Result<(), Error> {
         let lint: &dyn Lint = self.deref();
         lint.find_resources(ctx)
+    }
+
+    fn find_resources_transitively(&self) -> bool {
+        let lint: &dyn Lint = self.deref();
+        lint.find_resources_transitively()
     }
 
     fn lint<'a>(&self, slug: &'a str, ctx: &Context<'a, '_>) -> Result<(), Error> {

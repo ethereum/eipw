@@ -269,6 +269,12 @@ fn default_lints() -> impl Iterator<Item = (&'static str, DefaultLint<&'static s
             ),
         ),
         (
+            "preamble-requires-cycle",
+            PreambleRequiresCycle(preamble::RequiresCycle {
+                requires: "requires",
+            }),
+        ),
+        (
             "preamble-requires-status",
             PreambleRequiresStatus(preamble::RequiresStatus {
                 requires: "requires",

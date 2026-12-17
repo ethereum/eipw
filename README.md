@@ -116,6 +116,7 @@ error[preamble-order]: preamble header `description` must come after `title`
 | `preamble-req-category`             | The `category` header is present only when required.                                          |
 | `preamble-req-last-call-deadline`   | The `last-call-deadline` header is present only when required.                                |
 | `preamble-req-withdrawal-reason`    | The `withdrawal-reason` header is present only when required.                                 |
+| `preamble-requires-cycle`           | Proposals listed in `requires` must not depend on this proposal.                              |
 | `preamble-requires-ref-description` | Proposals mentioned in the `description` header appear in the `requires` header.              |
 | `preamble-requires-ref-title`       | Proposals mentioned in the `title` header appear in the `requires` header.                    |
 | `preamble-requires-status`          | EIPs listed in `requires` have statuses further along than the current proposal.              |
